@@ -16,6 +16,7 @@ function rowToTask(row: Record<string, unknown>): Task {
     completedAt: row.completed_at as string | null,
     recurringPattern: (row.recurring_pattern as Task['recurringPattern']) ?? 'none',
     recurringBaseId: row.recurring_base_id as number | null,
+    xpValue: (row.xp_value as number) ?? 10,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string
   }

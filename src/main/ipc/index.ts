@@ -4,12 +4,14 @@ import { registerTaskHandlers } from './tasks'
 import { registerCategoryHandlers } from './categories'
 import { registerSubtaskHandlers } from './subtasks'
 import { registerPomodoroHandlers } from './pomodoro'
+import { registerGamificationHandlers } from './gamification'
 
 export function registerAllHandlers(mainWindow: BrowserWindow): void {
   registerTaskHandlers()
   registerCategoryHandlers()
   registerSubtaskHandlers()
   registerPomodoroHandlers()
+  registerGamificationHandlers()
 
   ipcMain.handle(IPC.APP.MINIMIZE_TO_TRAY, () => {
     mainWindow.hide()

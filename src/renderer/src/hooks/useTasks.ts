@@ -1,5 +1,5 @@
 import { useState, useCallback } from 'react'
-import type { Task, CreateTaskPayload, UpdateTaskPayload } from '@shared/types'
+import type { Task, CreateTaskPayload, UpdateTaskPayload, CompleteTaskResult } from '@shared/types'
 import * as ipc from '@renderer/lib/ipc'
 import { arrayMove } from '@dnd-kit/sortable'
 
@@ -51,10 +51,10 @@ export function useTasks(opts?: { categoryId?: number; includeComplete?: boolean
     [tasks]
   )
 
-  const markComplete = useCallback(async (id: number) => {
-    await ipc.completeTask(id)
-    // Remove from list (complete tasks are hidden by default); caller can refresh if needed
+  const markComplete = useCallback(async (id: number): Promise<CompleteTaskResult> => {
+    const result = await ipc.completeTask(id)
     setTasks((prev) => prev.filter((t) => t.id !== id))
+    return result
   }, [])
 
   return { tasks, loading, refresh, addTask, editTask, removeTask, reorder, markComplete }

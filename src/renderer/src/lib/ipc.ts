@@ -13,7 +13,9 @@ import type {
   UpdateCategoryPayload,
   CreateSubtaskPayload,
   UpdateSubtaskPayload,
-  PomodoroSession
+  PomodoroSession,
+  CompleteTaskResult,
+  GamificationStats
 } from '@shared/types'
 
 const invoke = (channel: string, payload?: unknown) =>
@@ -40,7 +42,8 @@ export const deleteTask = (id: number): Promise<void> => invoke(IPC.TASKS.DELETE
 export const reorderTasks = (orderedIds: number[]): Promise<void> =>
   invoke(IPC.TASKS.REORDER, { orderedIds })
 
-export const completeTask = (id: number): Promise<Task> => invoke(IPC.TASKS.COMPLETE, { id })
+export const completeTask = (id: number): Promise<CompleteTaskResult> =>
+  invoke(IPC.TASKS.COMPLETE, { id }) as Promise<CompleteTaskResult>
 
 // ── Categories ────────────────────────────────────────────────────────────────
 
@@ -87,3 +90,8 @@ export const completePomodoroSession = (sessionId: number): Promise<void> =>
 
 export const minimizeToTray = (): Promise<void> => invoke(IPC.APP.MINIMIZE_TO_TRAY)
 export const quitApp = (): Promise<void> => invoke(IPC.APP.QUIT)
+
+// ── Gamification ──────────────────────────────────────────────────────────────
+
+export const getGamificationStats = (): Promise<GamificationStats> =>
+  invoke(IPC.GAMIFICATION.GET_STATS) as Promise<GamificationStats>

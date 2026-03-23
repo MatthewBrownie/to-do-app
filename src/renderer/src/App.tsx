@@ -9,6 +9,7 @@ import { GamificationStub } from '@renderer/components/gamification/Gamification
 import { useAppStore } from '@renderer/store/appStore'
 import { useCategories } from '@renderer/hooks/useCategories'
 import { useTasks } from '@renderer/hooks/useTasks'
+import { useUserStats } from '@renderer/hooks/useUserStats'
 
 export function App() {
   const { activeCategoryId, focusMode, exitFocusMode } = useAppStore()
@@ -25,6 +26,8 @@ export function App() {
     reorder,
     markComplete
   } = useTasks({ categoryId: activeCategoryId ?? undefined })
+
+  const { stats: gamificationStats, onTaskComplete } = useUserStats()
 
   // Load initial data
   useEffect(() => {
@@ -48,10 +51,11 @@ export function App() {
 
   const handleCompleteTask = useCallback(
     async (id: number) => {
-      await markComplete(id)
+      const result = await markComplete(id)
+      onTaskComplete(result)
       await refreshCategories()
     },
-    [markComplete, refreshCategories]
+    [markComplete, refreshCategories, onTaskComplete]
   )
 
   const handleDeleteTask = useCallback(
@@ -79,6 +83,7 @@ export function App() {
       <Sidebar
         categories={categories}
         totalTaskCount={totalTaskCount}
+        gamificationStats={gamificationStats}
         onAddCategory={addCategory}
         onEditCategory={editCategory}
         onDeleteCategory={removeCategory}

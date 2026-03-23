@@ -61,5 +61,20 @@ export function runMigrations(db: Database.Database): void {
 
     CREATE INDEX IF NOT EXISTS idx_pomodoro_task    ON pomodoro_sessions(task_id);
     CREATE INDEX IF NOT EXISTS idx_pomodoro_started ON pomodoro_sessions(started_at);
+
+    CREATE TABLE IF NOT EXISTS user_stats (
+      id         INTEGER PRIMARY KEY,
+      total_xp   INTEGER NOT NULL DEFAULT 0,
+      level      INTEGER NOT NULL DEFAULT 1,
+      updated_at TEXT    NOT NULL DEFAULT (datetime('now'))
+    );
+    INSERT OR IGNORE INTO user_stats (id, total_xp, level) VALUES (1, 0, 1);
   `)
+
+  // ALTER TABLE doesn't support IF NOT EXISTS — wrap in try/catch so re-runs are safe
+  try {
+    db.exec(`ALTER TABLE tasks ADD COLUMN xp_value INTEGER NOT NULL DEFAULT 10`)
+  } catch {
+    // Column already exists — ignore
+  }
 }

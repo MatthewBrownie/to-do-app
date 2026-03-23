@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Task, CategoryWithCount, CreateTaskPayload, UpdateTaskPayload } from '@shared/types'
+import type { Task, CategoryWithCount, CreateTaskPayload, UpdateTaskPayload, CompleteTaskResult } from '@shared/types'
 import { TaskCard } from './TaskCard'
 import { TaskForm } from './TaskForm'
 import { useAppStore } from '@renderer/store/appStore'
@@ -25,7 +25,7 @@ interface TaskListProps {
   onAddTask: (payload: CreateTaskPayload) => Promise<void>
   onEditTask: (payload: UpdateTaskPayload) => Promise<void>
   onDeleteTask: (id: number) => Promise<void>
-  onCompleteTask: (id: number) => Promise<void>
+  onCompleteTask: (id: number) => Promise<CompleteTaskResult>
   onReorder: (oldIndex: number, newIndex: number) => Promise<void>
 }
 

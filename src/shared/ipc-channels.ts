@@ -31,5 +31,8 @@ export const IPC = {
   APP: {
     MINIMIZE_TO_TRAY: 'app:minimize-to-tray',
     QUIT: 'app:quit'
+  },
+  GAMIFICATION: {
+    GET_STATS: 'gamification:get-stats'
   }
 } as const

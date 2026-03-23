@@ -28,6 +28,7 @@ export interface Task {
   completedAt: string | null
   recurringPattern: RecurringPattern
   recurringBaseId: number | null
+  xpValue: number
   createdAt: string
   updatedAt: string
 }
@@ -49,6 +50,23 @@ export interface PomodoroSession {
   startedAt: string
   completedAt: string | null
   wasCompleted: boolean
+}
+
+export interface UserStats {
+  totalXp: number
+  level: number
+  updatedAt: string
+}
+
+export interface GamificationStats extends UserStats {
+  todayPomodoros: number
+}
+
+/** Returned by tasks:complete — includes XP awarded and updated stats. */
+export interface CompleteTaskResult {
+  task: Task
+  xpGained: number
+  stats: GamificationStats
 }
 
 // IPC payload types

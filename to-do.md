@@ -1,0 +1,2 @@
+- Tasks should persist in a "Dane" category
+- Should be able to add descriptions to tasks (and subtasks)

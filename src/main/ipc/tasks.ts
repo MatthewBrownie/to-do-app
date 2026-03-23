@@ -3,6 +3,7 @@ import { IPC } from '@shared/ipc-channels'
 import type { CreateTaskPayload, UpdateTaskPayload } from '@shared/types'
 import { getDb } from '../db'
 import * as db from '../db/tasks'
+import { addXp, getStats, getTodayPomodoroCount } from '../db/gamification'
 
 export function registerTaskHandlers(): void {
   ipcMain.handle(IPC.TASKS.GET_ALL, (_e, opts) => db.getAllTasks(getDb(), opts))
@@ -15,5 +16,12 @@ export function registerTaskHandlers(): void {
   )
   ipcMain.handle(IPC.TASKS.DELETE, (_e, { id }) => db.deleteTask(getDb(), id))
   ipcMain.handle(IPC.TASKS.REORDER, (_e, { orderedIds }) => db.reorderTasks(getDb(), orderedIds))
-  ipcMain.handle(IPC.TASKS.COMPLETE, (_e, { id }) => db.completeTask(getDb(), id))
+  ipcMain.handle(IPC.TASKS.COMPLETE, (_e, { id }) => {
+    const database = getDb()
+    const task = db.completeTask(database, id)
+    const xpGained = task.xpValue
+    const stats = addXp(database, xpGained)
+    const todayPomodoros = getTodayPomodoroCount(database)
+    return { task, xpGained, stats: { ...stats, todayPomodoros } }
+  })
 }

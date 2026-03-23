@@ -3,19 +3,11 @@ import { join } from 'path'
 
 let tray: Tray | null = null
 
-export function createTray(mainWindow: BrowserWindow): Tray {
-  // Use the icon from resources folder if it exists; fall back to a blank icon
-  let icon: Electron.NativeImage
-  try {
-    icon = nativeImage.createFromPath(join(__dirname, '../../resources/icon.ico'))
-  } catch {
-    icon = nativeImage.createEmpty()
-  }
+/** Builds the tray context menu, reflecting current login-item state. */
+function buildContextMenu(mainWindow: BrowserWindow, trayRef: Tray): Menu {
+  const openAtLogin = app.getLoginItemSettings().openAtLogin
 
-  tray = new Tray(icon)
-  tray.setToolTip('ADHD Todo')
-
-  const contextMenu = Menu.buildFromTemplate([
+  return Menu.buildFromTemplate([
     {
       label: 'Open',
       click: () => {
@@ -25,15 +17,36 @@ export function createTray(mainWindow: BrowserWindow): Tray {
     },
     { type: 'separator' },
     {
+      label: 'Start on login',
+      type: 'checkbox',
+      checked: openAtLogin,
+      click: () => {
+        app.setLoginItemSettings({ openAtLogin: !openAtLogin })
+        // Rebuild menu so the checkmark reflects the new state immediately
+        trayRef.setContextMenu(buildContextMenu(mainWindow, trayRef))
+      }
+    },
+    { type: 'separator' },
+    {
       label: 'Quit',
       click: () => {
-        // Signal that this is a real quit (not just window close)
         app.quit()
       }
     }
   ])
+}
 
-  tray.setContextMenu(contextMenu)
+export function createTray(mainWindow: BrowserWindow): Tray {
+  let icon: Electron.NativeImage
+  try {
+    icon = nativeImage.createFromPath(join(__dirname, '../../resources/icon.ico'))
+  } catch {
+    icon = nativeImage.createEmpty()
+  }
+
+  tray = new Tray(icon)
+  tray.setToolTip('ADHD Todo')
+  tray.setContextMenu(buildContextMenu(mainWindow, tray))
 
   tray.on('double-click', () => {
     if (mainWindow.isVisible()) {

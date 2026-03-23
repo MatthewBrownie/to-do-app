@@ -1,7 +1,8 @@
 import { useState } from 'react'
-import type { CategoryWithCount, CreateCategoryPayload, UpdateCategoryPayload } from '@shared/types'
+import type { CategoryWithCount, CreateCategoryPayload, UpdateCategoryPayload, GamificationStats } from '@shared/types'
 import { CategoryItem } from '@renderer/components/categories/CategoryItem'
 import { CategoryForm } from '@renderer/components/categories/CategoryForm'
+import { XpBar } from '@renderer/components/gamification/XpBar'
 import { useAppStore } from '@renderer/store/appStore'
 import { Plus, LayoutList } from 'lucide-react'
 import { cn } from '@renderer/lib/utils'
@@ -9,6 +10,7 @@ import { cn } from '@renderer/lib/utils'
 interface SidebarProps {
   categories: CategoryWithCount[]
   totalTaskCount: number
+  gamificationStats: GamificationStats & { xpGained: number }
   onAddCategory: (payload: CreateCategoryPayload) => Promise<void>
   onEditCategory: (payload: UpdateCategoryPayload) => Promise<void>
   onDeleteCategory: (id: number) => Promise<void>
@@ -17,6 +19,7 @@ interface SidebarProps {
 export function Sidebar({
   categories,
   totalTaskCount,
+  gamificationStats,
   onAddCategory,
   onEditCategory,
   onDeleteCategory
@@ -29,6 +32,9 @@ export function Sidebar({
       <div className="px-3 py-4 border-b border-border">
         <h1 className="text-sm font-bold text-foreground tracking-wider uppercase">ADHD Todo</h1>
       </div>
+
+      {/* XP / level bar — always visible */}
+      <XpBar stats={gamificationStats} />
 
       <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-0.5">
         {/* "All Tasks" entry — always at top */}

@@ -64,3 +64,27 @@
     @apply bg-muted-foreground;
   }
 }
+
+/* ── Custom animations ──────────────────────────────────────────────────────── */
+
+/* Task completion: flash primary color, scale up, then shrink + fade */
+@keyframes task-complete {
+  0%   { transform: scale(1);    opacity: 1;   background-color: transparent; }
+  20%  { transform: scale(1.02); opacity: 1;   background-color: hsl(var(--primary) / 0.15); }
+  60%  { transform: scale(0.97); opacity: 0.6; background-color: hsl(var(--primary) / 0.08); }
+  100% { transform: scale(0.95); opacity: 0;   background-color: transparent; }
+}
+
+.animate-task-complete {
+  animation: task-complete 0.55s ease-in-out forwards;
+}
+
+/* XP float: drifts upward and fades out */
+@keyframes xp-float {
+  0%   { transform: translateY(0);    opacity: 1; }
+  100% { transform: translateY(-28px); opacity: 0; }
+}
+
+.animate-xp-float {
+  animation: xp-float 1.6s ease-out forwards;
+}

@@ -21,11 +21,12 @@ import {
   AlertCircle
 } from 'lucide-react'
 import { cn } from '@renderer/lib/utils'
+import type { CompleteTaskResult } from '@shared/types'
 
 interface TaskCardProps {
   task: Task
   categories: CategoryWithCount[]
-  onComplete: (id: number) => Promise<void>
+  onComplete: (id: number) => Promise<CompleteTaskResult>
   onEdit: (payload: UpdateTaskPayload) => Promise<void>
   onDelete: (id: number) => Promise<void>
 }
@@ -33,6 +34,7 @@ interface TaskCardProps {
 export function TaskCard({ task, categories, onComplete, onEdit, onDelete }: TaskCardProps) {
   const [expanded, setExpanded] = useState(false)
   const [showForm, setShowForm] = useState(false)
+  const [completing, setCompleting] = useState(false)
   const { enterFocusMode } = useAppStore()
 
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
@@ -78,7 +80,8 @@ export function TaskCard({ task, categories, onComplete, onEdit, onDelete }: Tas
         style={style}
         className={cn(
           'group relative bg-card border border-border rounded-md overflow-hidden transition-shadow hover:shadow-md',
-          isDragging && 'shadow-lg'
+          isDragging && 'shadow-lg',
+          completing && 'animate-task-complete pointer-events-none'
         )}
       >
         {/* Left color bar */}
@@ -96,12 +99,22 @@ export function TaskCard({ task, categories, onComplete, onEdit, onDelete }: Tas
             <GripVertical className="h-4 w-4" />
           </div>
 
-          {/* Complete checkbox */}
+          {/* Complete checkbox — triggers animation then removes card */}
           <button
-            onClick={() => onComplete(task.id)}
+            onClick={async () => {
+              if (completing) return
+              setCompleting(true)
+              // Let the animation play before the card is removed from the list
+              await new Promise((r) => setTimeout(r, 500))
+              await onComplete(task.id)
+            }}
             className="flex-shrink-0 mt-0.5 text-muted-foreground hover:text-primary transition-colors"
           >
-            <Square className="h-4 w-4" />
+            {completing ? (
+              <CheckSquare className="h-4 w-4 text-primary" />
+            ) : (
+              <Square className="h-4 w-4" />
+            )}
           </button>
 
           {/* Main content */}
