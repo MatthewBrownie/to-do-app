@@ -6,7 +6,7 @@ import { IPC } from '@shared/ipc-channels'
 const api = {
   invoke: (channel: string, ...args: unknown[]) => {
     // Only allow channels defined in our IPC constants
-    const allowed = Object.values(IPC).flatMap((group) => Object.values(group))
+    const allowed: string[] = Object.values(IPC).flatMap((group) => Object.values(group))
     if (!allowed.includes(channel)) {
       throw new Error(`IPC channel not allowed: ${channel}`)
     }

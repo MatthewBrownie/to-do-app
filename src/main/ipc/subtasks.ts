@@ -15,7 +15,7 @@ export function registerSubtaskHandlers(): void {
     db.updateSubtask(getDb(), payload)
   )
   ipcMain.handle(IPC.SUBTASKS.DELETE, (_e, { id }) => db.deleteSubtask(getDb(), id))
-  ipcMain.handle(IPC.SUBTASKS.REORDER, (_e, { taskId, orderedIds }) =>
+  ipcMain.handle(IPC.SUBTASKS.REORDER, (_e, { orderedIds }) =>
     db.reorderSubtasks(getDb(), orderedIds)
   )
 }

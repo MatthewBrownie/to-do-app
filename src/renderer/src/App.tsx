@@ -10,6 +10,7 @@ import { useAppStore } from '@renderer/store/appStore'
 import { useCategories } from '@renderer/hooks/useCategories'
 import { useTasks } from '@renderer/hooks/useTasks'
 import { useUserStats } from '@renderer/hooks/useUserStats'
+import { useWorkTimer } from '@renderer/hooks/useWorkTimer'
 
 export function App() {
   const { activeCategoryId, focusMode, exitFocusMode } = useAppStore()
@@ -25,9 +26,10 @@ export function App() {
     removeTask,
     reorder,
     markComplete
-  } = useTasks({ categoryId: activeCategoryId ?? undefined })
+  } = useTasks({ categoryId: activeCategoryId ?? undefined, includeComplete: true })
 
   const { stats: gamificationStats, onTaskComplete } = useUserStats()
+  const { isRunning: workTimerRunning, sessionSeconds: workTimerSessionSeconds, todayTotalSeconds: workTimerTodaySeconds, toggle: toggleWorkTimer } = useWorkTimer()
 
   // Load initial data
   useEffect(() => {
@@ -53,9 +55,9 @@ export function App() {
     async (id: number) => {
       const result = await markComplete(id)
       onTaskComplete(result)
-      await refreshCategories()
+      await Promise.all([refreshTasks(), refreshCategories()])
     },
-    [markComplete, refreshCategories, onTaskComplete]
+    [markComplete, refreshTasks, refreshCategories, onTaskComplete]
   )
 
   const handleDeleteTask = useCallback(
@@ -76,6 +78,8 @@ export function App() {
   }, [focusMode, exitFocusMode])
 
   const totalTaskCount = categories.reduce((sum, c) => sum + c.taskCount, 0)
+  const activeTasks = tasks.filter((t) => !t.isComplete)
+  const doneTasks = tasks.filter((t) => t.isComplete)
 
   return (
     <div className="flex h-full bg-background">
@@ -87,6 +91,10 @@ export function App() {
         onAddCategory={addCategory}
         onEditCategory={editCategory}
         onDeleteCategory={removeCategory}
+        workTimerRunning={workTimerRunning}
+        workTimerSessionSeconds={workTimerSessionSeconds}
+        workTimerTodaySeconds={workTimerTodaySeconds}
+        onToggleWorkTimer={toggleWorkTimer}
       />
 
       {/* Main area */}
@@ -102,7 +110,8 @@ export function App() {
         {/* Task list */}
         <div className="flex-1 overflow-hidden">
           <TaskList
-            tasks={tasks}
+            tasks={activeTasks}
+            doneTasks={doneTasks}
             categories={categories}
             onAddTask={handleAddTask}
             onEditTask={editTask}
@@ -114,7 +123,11 @@ export function App() {
       </div>
 
       {/* Focus mode overlay — renders on top of everything */}
-      <FocusMode tasks={tasks} categories={categories} />
+      <FocusMode
+        activeTasks={activeTasks}
+        categories={categories}
+        onComplete={handleCompleteTask}
+      />
 
       {/* Gamification placeholder */}
       <GamificationStub />

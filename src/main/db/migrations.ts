@@ -71,9 +71,34 @@ export function runMigrations(db: Database.Database): void {
     INSERT OR IGNORE INTO user_stats (id, total_xp, level) VALUES (1, 0, 1);
   `)
 
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS work_sessions (
+      id         INTEGER PRIMARY KEY AUTOINCREMENT,
+      date       TEXT    NOT NULL,
+      started_at TEXT    NOT NULL,
+      ended_at   TEXT
+    );
+    CREATE INDEX IF NOT EXISTS idx_work_sessions_date ON work_sessions(date);
+  `)
+
   // ALTER TABLE doesn't support IF NOT EXISTS — wrap in try/catch so re-runs are safe
   try {
     db.exec(`ALTER TABLE tasks ADD COLUMN xp_value INTEGER NOT NULL DEFAULT 10`)
+  } catch {
+    // Column already exists — ignore
+  }
+  try {
+    db.exec(`ALTER TABLE tasks ADD COLUMN description TEXT`)
+  } catch {
+    // Column already exists — ignore
+  }
+  try {
+    db.exec(`ALTER TABLE subtasks ADD COLUMN description TEXT`)
+  } catch {
+    // Column already exists — ignore
+  }
+  try {
+    db.exec(`ALTER TABLE tasks ADD COLUMN priority INTEGER NOT NULL DEFAULT 5`)
   } catch {
     // Column already exists — ignore
   }

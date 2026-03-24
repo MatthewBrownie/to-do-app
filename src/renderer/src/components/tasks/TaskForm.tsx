@@ -31,9 +31,11 @@ export function TaskForm({ initial, categories, defaultCategoryId, onSave, onClo
   const [timeEstimateMins, setTimeEstimateMins] = useState<string>(
     initial?.timeEstimateMins != null ? String(initial.timeEstimateMins) : ''
   )
+  const [description, setDescription] = useState(initial?.description ?? '')
   const [recurringPattern, setRecurringPattern] = useState<RecurringPattern>(
     initial?.recurringPattern ?? 'none'
   )
+  const [priority, setPriority] = useState<number>(initial?.priority ?? 5)
   const [saving, setSaving] = useState(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -44,12 +46,15 @@ export function TaskForm({ initial, categories, defaultCategoryId, onSave, onClo
       const base = {
         categoryId,
         title: title.trim(),
+        description: description.trim() || null,
         color,
         dueDate: dueDate || null,
         dueBefore5pm,
         timeEstimateMins: timeEstimateMins ? parseInt(timeEstimateMins, 10) : null,
         recurringPattern,
-        recurringBaseId: initial?.recurringBaseId ?? null
+        recurringBaseId: initial?.recurringBaseId ?? null,
+        xpValue: initial?.xpValue ?? 10,
+        priority
       }
 
       if (initial) {
@@ -80,6 +85,15 @@ export function TaskForm({ initial, categories, defaultCategoryId, onSave, onClo
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           className="w-full bg-input border border-border rounded px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+        />
+
+        {/* Description */}
+        <textarea
+          placeholder="Add a description… (optional)"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          rows={2}
+          className="w-full bg-input border border-border rounded px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-ring resize-none"
         />
 
         <div className="grid grid-cols-2 gap-3">
@@ -134,6 +148,33 @@ export function TaskForm({ initial, categories, defaultCategoryId, onSave, onClo
               <option value="daily">Daily</option>
               <option value="weekly">Weekly</option>
               <option value="monthly">Monthly</option>
+            </select>
+          </div>
+
+          {/* Priority */}
+          <div className="col-span-2">
+            <label className="block text-xs text-muted-foreground mb-1">Priority</label>
+            <select
+              value={priority}
+              onChange={(e) => setPriority(Number(e.target.value))}
+              className="w-full bg-input border border-border rounded px-2 py-1.5 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-ring"
+            >
+              <optgroup label="Low">
+                <option value={1}>1 — Not important</option>
+                <option value={2}>2</option>
+                <option value={3}>3</option>
+              </optgroup>
+              <optgroup label="Medium">
+                <option value={4}>4</option>
+                <option value={5}>5 — Default</option>
+                <option value={6}>6</option>
+              </optgroup>
+              <optgroup label="High">
+                <option value={7}>7</option>
+                <option value={8}>8</option>
+                <option value={9}>9</option>
+                <option value={10}>10 — Critical</option>
+              </optgroup>
             </select>
           </div>
         </div>

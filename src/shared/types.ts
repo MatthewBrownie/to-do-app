@@ -19,6 +19,7 @@ export interface Task {
   id: number
   categoryId: number | null
   title: string
+  description: string | null
   color: string | null // per-task color override
   dueDate: string | null // ISO date e.g. "2024-03-15"
   dueBefore5pm: boolean
@@ -29,6 +30,7 @@ export interface Task {
   recurringPattern: RecurringPattern
   recurringBaseId: number | null
   xpValue: number
+  priority: number // 1 (not important) – 10 (critical), default 5
   createdAt: string
   updatedAt: string
 }
@@ -37,6 +39,7 @@ export interface Subtask {
   id: number
   taskId: number
   title: string
+  description: string | null
   isComplete: boolean
   sortOrder: number
   createdAt: string
@@ -77,5 +80,5 @@ export type UpdateTaskPayload = { id: number } & Partial<Omit<Task, 'id' | 'crea
 export type CreateCategoryPayload = { name: string; color: string }
 export type UpdateCategoryPayload = { id: number; name?: string; color?: string }
 
-export type CreateSubtaskPayload = { taskId: number; title: string }
-export type UpdateSubtaskPayload = { id: number; title?: string; isComplete?: boolean }
+export type CreateSubtaskPayload = { taskId: number; title: string; description?: string | null }
+export type UpdateSubtaskPayload = { id: number; title?: string; description?: string | null; isComplete?: boolean }

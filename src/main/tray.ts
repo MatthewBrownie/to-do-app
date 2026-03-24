@@ -48,13 +48,16 @@ export function createTray(mainWindow: BrowserWindow): Tray {
   tray.setToolTip('ADHD Todo')
   tray.setContextMenu(buildContextMenu(mainWindow, tray))
 
-  tray.on('double-click', () => {
+  const showWindow = () => {
     if (mainWindow.isVisible()) {
       mainWindow.focus()
     } else {
       mainWindow.show()
     }
-  })
+  }
+
+  tray.on('click', showWindow)
+  tray.on('double-click', showWindow)
 
   return tray
 }

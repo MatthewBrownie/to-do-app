@@ -3,8 +3,9 @@ import type { CategoryWithCount, CreateCategoryPayload, UpdateCategoryPayload, G
 import { CategoryItem } from '@renderer/components/categories/CategoryItem'
 import { CategoryForm } from '@renderer/components/categories/CategoryForm'
 import { XpBar } from '@renderer/components/gamification/XpBar'
+import { WorkTimer } from '@renderer/components/clock/WorkTimer'
 import { useAppStore } from '@renderer/store/appStore'
-import { Plus, LayoutList } from 'lucide-react'
+import { Plus, LayoutList, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { cn } from '@renderer/lib/utils'
 
 interface SidebarProps {
@@ -14,6 +15,10 @@ interface SidebarProps {
   onAddCategory: (payload: CreateCategoryPayload) => Promise<void>
   onEditCategory: (payload: UpdateCategoryPayload) => Promise<void>
   onDeleteCategory: (id: number) => Promise<void>
+  workTimerRunning: boolean
+  workTimerSessionSeconds: number
+  workTimerTodaySeconds: number
+  onToggleWorkTimer: () => void
 }
 
 export function Sidebar({
@@ -22,19 +27,53 @@ export function Sidebar({
   gamificationStats,
   onAddCategory,
   onEditCategory,
-  onDeleteCategory
+  onDeleteCategory,
+  workTimerRunning,
+  workTimerSessionSeconds,
+  workTimerTodaySeconds,
+  onToggleWorkTimer
 }: SidebarProps) {
-  const { activeCategoryId, setActiveCategoryId } = useAppStore()
+  const { activeCategoryId, setActiveCategoryId, sidebarCollapsed, toggleSidebar } = useAppStore()
   const [showAddForm, setShowAddForm] = useState(false)
+
+  // Collapsed: show only a slim strip with a re-expand button
+  if (sidebarCollapsed) {
+    return (
+      <aside className="w-8 flex-shrink-0 bg-card border-r border-border flex flex-col items-center pt-3">
+        <button
+          onClick={toggleSidebar}
+          title="Expand sidebar"
+          className="p-1 text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <PanelLeftOpen className="h-4 w-4" />
+        </button>
+      </aside>
+    )
+  }
 
   return (
     <aside className="w-56 flex-shrink-0 bg-card border-r border-border flex flex-col h-full">
-      <div className="px-3 py-4 border-b border-border">
+      <div className="flex items-center justify-between px-3 py-4 border-b border-border">
         <h1 className="text-sm font-bold text-foreground tracking-wider uppercase">ADHD Todo</h1>
+        <button
+          onClick={toggleSidebar}
+          title="Collapse sidebar"
+          className="p-1 text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <PanelLeftClose className="h-4 w-4" />
+        </button>
       </div>
 
-      {/* XP / level bar — always visible */}
+      {/* XP / level bar */}
       <XpBar stats={gamificationStats} />
+
+      {/* Work timer — clock in / clock out */}
+      <WorkTimer
+        isRunning={workTimerRunning}
+        sessionSeconds={workTimerSessionSeconds}
+        todayTotalSeconds={workTimerTodaySeconds}
+        toggle={onToggleWorkTimer}
+      />
 
       <nav className="flex-1 overflow-y-auto px-2 py-3 space-y-0.5">
         {/* "All Tasks" entry — always at top */}
@@ -56,7 +95,7 @@ export function Sidebar({
           )}
         </div>
 
-        {/* Category list — always fully visible (never collapsed) */}
+        {/* Category list */}
         <div className="pt-2">
           <p className="px-3 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1">
             Categories
@@ -74,7 +113,7 @@ export function Sidebar({
         </div>
       </nav>
 
-      {/* Add category button — always visible at bottom */}
+      {/* Add category button */}
       <div className="px-2 py-3 border-t border-border">
         <button
           onClick={() => setShowAddForm(true)}
@@ -86,7 +125,10 @@ export function Sidebar({
       </div>
 
       {showAddForm && (
-        <CategoryForm onSave={onAddCategory} onClose={() => setShowAddForm(false)} />
+        <CategoryForm
+          onSave={onAddCategory as (payload: CreateCategoryPayload | UpdateCategoryPayload) => Promise<void>}
+          onClose={() => setShowAddForm(false)}
+        />
       )}
     </aside>
   )

@@ -64,7 +64,7 @@ export function CategoryItem({ category, isActive, onSelect, onEdit, onDelete }:
       {showForm && (
         <CategoryForm
           initial={category}
-          onSave={onEdit}
+          onSave={onEdit as (payload: CreateCategoryPayload | UpdateCategoryPayload) => Promise<void>}
           onClose={() => setShowForm(false)}
         />
       )}

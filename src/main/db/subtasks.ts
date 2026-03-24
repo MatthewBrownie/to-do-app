@@ -6,6 +6,7 @@ function rowToSubtask(row: Record<string, unknown>): Subtask {
     id: row.id as number,
     taskId: row.task_id as number,
     title: row.title as string,
+    description: (row.description as string | null) ?? null,
     isComplete: Boolean(row.is_complete),
     sortOrder: row.sort_order as number,
     createdAt: row.created_at as string
@@ -28,8 +29,8 @@ export function createSubtask(db: Database.Database, payload: CreateSubtaskPaylo
   const sortOrder = maxOrder != null ? maxOrder + 1 : 0
 
   const result = db
-    .prepare('INSERT INTO subtasks (task_id, title, sort_order) VALUES (?, ?, ?)')
-    .run(payload.taskId, payload.title, sortOrder)
+    .prepare('INSERT INTO subtasks (task_id, title, description, sort_order) VALUES (?, ?, ?, ?)')
+    .run(payload.taskId, payload.title, payload.description ?? null, sortOrder)
 
   const row = db
     .prepare('SELECT * FROM subtasks WHERE id = ?')
@@ -44,6 +45,10 @@ export function updateSubtask(db: Database.Database, payload: UpdateSubtaskPaylo
   if (payload.title !== undefined) {
     fields.push('title = ?')
     values.push(payload.title)
+  }
+  if (payload.description !== undefined) {
+    fields.push('description = ?')
+    values.push(payload.description)
   }
   if (payload.isComplete !== undefined) {
     fields.push('is_complete = ?')

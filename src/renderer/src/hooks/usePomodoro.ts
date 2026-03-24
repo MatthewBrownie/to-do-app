@@ -44,7 +44,6 @@ export function usePomodoro(): [PomodoroState, PomodoroControls] {
       sessionIdRef.current = null
     }
 
-    const nextSessionIndex = prevState.sessionIndex
     const nextCompleted = prevState.completedSessions + (prevState.phase === 'work' ? 1 : 0)
 
     let nextPhase: Phase

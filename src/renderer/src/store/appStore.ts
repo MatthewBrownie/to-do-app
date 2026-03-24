@@ -16,6 +16,14 @@ interface AppState {
   toggleBrainDump: () => void
   openBrainDump: () => void
   closeBrainDump: () => void
+
+  // Sidebar visibility
+  sidebarCollapsed: boolean
+  toggleSidebar: () => void
+
+  // Task list sort mode
+  sortMode: 'free' | 'by-category' | 'by-priority'
+  setSortMode: (mode: 'free' | 'by-category' | 'by-priority') => void
 }
 
 export const useAppStore = create<AppState>((set) => ({
@@ -30,5 +38,11 @@ export const useAppStore = create<AppState>((set) => ({
   brainDumpOpen: false,
   toggleBrainDump: () => set((s) => ({ brainDumpOpen: !s.brainDumpOpen })),
   openBrainDump: () => set({ brainDumpOpen: true }),
-  closeBrainDump: () => set({ brainDumpOpen: false })
+  closeBrainDump: () => set({ brainDumpOpen: false }),
+
+  sidebarCollapsed: false,
+  toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
+
+  sortMode: 'free',
+  setSortMode: (mode) => set({ sortMode: mode })
 }))

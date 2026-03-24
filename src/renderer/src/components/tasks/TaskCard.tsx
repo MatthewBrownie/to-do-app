@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Task, CategoryWithCount, UpdateTaskPayload } from '@shared/types'
+import type { Task, CategoryWithCount, CreateTaskPayload, UpdateTaskPayload } from '@shared/types'
 import { SubtaskList } from './SubtaskList'
 import { TaskForm } from './TaskForm'
 import { RecurringBadge } from './RecurringBadge'
@@ -21,17 +21,18 @@ import {
   AlertCircle
 } from 'lucide-react'
 import { cn } from '@renderer/lib/utils'
-import type { CompleteTaskResult } from '@shared/types'
 
 interface TaskCardProps {
   task: Task
   categories: CategoryWithCount[]
-  onComplete: (id: number) => Promise<CompleteTaskResult>
-  onEdit: (payload: UpdateTaskPayload) => Promise<void>
+  onComplete: (id: number) => Promise<void>
+  onEdit: (payload: UpdateTaskPayload) => Promise<Task>
   onDelete: (id: number) => Promise<void>
+  /** When true, hides the drag handle and complete button (used for the Done section). */
+  readOnly?: boolean
 }
 
-export function TaskCard({ task, categories, onComplete, onEdit, onDelete }: TaskCardProps) {
+export function TaskCard({ task, categories, onComplete, onEdit, onDelete, readOnly }: TaskCardProps) {
   const [expanded, setExpanded] = useState(false)
   const [showForm, setShowForm] = useState(false)
   const [completing, setCompleting] = useState(false)
@@ -90,32 +91,38 @@ export function TaskCard({ task, categories, onComplete, onEdit, onDelete }: Tas
         )}
 
         <div className={cn('flex items-start gap-2 px-3 py-2.5', cardColor && 'pl-4')}>
-          {/* Drag handle */}
-          <div
-            {...attributes}
-            {...listeners}
-            className="flex-shrink-0 mt-0.5 text-muted-foreground hover:text-foreground cursor-grab active:cursor-grabbing touch-none"
-          >
-            <GripVertical className="h-4 w-4" />
-          </div>
+          {/* Drag handle — hidden in readOnly mode */}
+          {!readOnly && (
+            <div
+              {...attributes}
+              {...listeners}
+              className="flex-shrink-0 mt-0.5 text-muted-foreground hover:text-foreground cursor-grab active:cursor-grabbing touch-none"
+            >
+              <GripVertical className="h-4 w-4" />
+            </div>
+          )}
 
-          {/* Complete checkbox — triggers animation then removes card */}
-          <button
-            onClick={async () => {
-              if (completing) return
-              setCompleting(true)
-              // Let the animation play before the card is removed from the list
-              await new Promise((r) => setTimeout(r, 500))
-              await onComplete(task.id)
-            }}
-            className="flex-shrink-0 mt-0.5 text-muted-foreground hover:text-primary transition-colors"
-          >
-            {completing ? (
-              <CheckSquare className="h-4 w-4 text-primary" />
-            ) : (
-              <Square className="h-4 w-4" />
-            )}
-          </button>
+          {/* Complete checkbox / done indicator */}
+          {readOnly ? (
+            <CheckSquare className="flex-shrink-0 mt-0.5 h-4 w-4 text-primary" />
+          ) : (
+            <button
+              onClick={async () => {
+                if (completing) return
+                setCompleting(true)
+                // Let the animation play before the card is removed from the list
+                await new Promise((r) => setTimeout(r, 500))
+                await onComplete(task.id)
+              }}
+              className="flex-shrink-0 mt-0.5 text-muted-foreground hover:text-primary transition-colors"
+            >
+              {completing ? (
+                <CheckSquare className="h-4 w-4 text-primary" />
+              ) : (
+                <Square className="h-4 w-4" />
+              )}
+            </button>
+          )}
 
           {/* Main content */}
           <div className="flex-1 min-w-0">
@@ -132,6 +139,16 @@ export function TaskCard({ task, categories, onComplete, onEdit, onDelete }: Tas
 
             {/* Metadata row */}
             <div className="flex items-center gap-2 mt-1 flex-wrap">
+              {task.priority >= 8 && (
+                <span className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded text-red-300 bg-red-900/50">
+                  P{task.priority}
+                </span>
+              )}
+              {task.priority === 7 && (
+                <span className="inline-flex items-center text-[10px] px-1.5 py-0.5 rounded text-amber-300 bg-amber-900/50">
+                  P7
+                </span>
+              )}
               {dueDateEl}
               {task.timeEstimateMins != null && (
                 <span className="inline-flex items-center gap-1 text-[10px] text-muted-foreground">
@@ -151,26 +168,37 @@ export function TaskCard({ task, categories, onComplete, onEdit, onDelete }: Tas
               )}
             </div>
 
-            {/* Subtask list (expanded) */}
-            {expanded && <SubtaskList taskId={task.id} />}
+            {/* Description + subtask list (expanded) */}
+            {expanded && (
+              <>
+                {task.description && (
+                  <p className="mt-2 text-xs text-muted-foreground leading-relaxed whitespace-pre-wrap">
+                    {task.description}
+                  </p>
+                )}
+                <SubtaskList taskId={task.id} />
+              </>
+            )}
           </div>
 
           {/* Right-side action buttons */}
           <div className="flex-shrink-0 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
             <button
               onClick={() => setExpanded((v) => !v)}
-              title="Toggle subtasks"
+              title="Toggle details"
               className="p-1 rounded text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
             >
               {expanded ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
             </button>
-            <button
-              onClick={() => enterFocusMode(task.id)}
-              title="Focus on this task"
-              className="p-1 rounded text-muted-foreground hover:text-primary hover:bg-muted transition-colors"
-            >
-              <Focus className="h-3.5 w-3.5" />
-            </button>
+            {!readOnly && (
+              <button
+                onClick={() => enterFocusMode(task.id)}
+                title="Focus on this task"
+                className="p-1 rounded text-muted-foreground hover:text-primary hover:bg-muted transition-colors"
+              >
+                <Focus className="h-3.5 w-3.5" />
+              </button>
+            )}
             <button
               onClick={() => setShowForm(true)}
               title="Edit task"
@@ -193,7 +221,7 @@ export function TaskCard({ task, categories, onComplete, onEdit, onDelete }: Tas
         <TaskForm
           initial={task}
           categories={categories}
-          onSave={onEdit}
+          onSave={onEdit as unknown as (payload: CreateTaskPayload | UpdateTaskPayload) => Promise<void>}
           onClose={() => setShowForm(false)}
         />
       )}

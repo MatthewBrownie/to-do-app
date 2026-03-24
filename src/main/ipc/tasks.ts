@@ -3,7 +3,7 @@ import { IPC } from '@shared/ipc-channels'
 import type { CreateTaskPayload, UpdateTaskPayload } from '@shared/types'
 import { getDb } from '../db'
 import * as db from '../db/tasks'
-import { addXp, getStats, getTodayPomodoroCount } from '../db/gamification'
+import { addXp, getTodayPomodoroCount } from '../db/gamification'
 
 export function registerTaskHandlers(): void {
   ipcMain.handle(IPC.TASKS.GET_ALL, (_e, opts) => db.getAllTasks(getDb(), opts))

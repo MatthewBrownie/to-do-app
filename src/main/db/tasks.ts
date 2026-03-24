@@ -7,6 +7,7 @@ function rowToTask(row: Record<string, unknown>): Task {
     id: row.id as number,
     categoryId: row.category_id as number | null,
     title: row.title as string,
+    description: (row.description as string | null) ?? null,
     color: row.color as string | null,
     dueDate: row.due_date as string | null,
     dueBefore5pm: Boolean(row.due_before_5pm),
@@ -17,6 +18,7 @@ function rowToTask(row: Record<string, unknown>): Task {
     recurringPattern: (row.recurring_pattern as Task['recurringPattern']) ?? 'none',
     recurringBaseId: row.recurring_base_id as number | null,
     xpValue: (row.xp_value as number) ?? 10,
+    priority: (row.priority as number) ?? 5,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string
   }
@@ -63,13 +65,14 @@ export function createTask(db: Database.Database, payload: CreateTaskPayload): T
   const result = db
     .prepare(
       `INSERT INTO tasks
-         (category_id, title, color, due_date, due_before_5pm, time_estimate_mins,
-          sort_order, is_complete, recurring_pattern, recurring_base_id)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+         (category_id, title, description, color, due_date, due_before_5pm, time_estimate_mins,
+          sort_order, is_complete, recurring_pattern, recurring_base_id, priority)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
     .run(
       payload.categoryId ?? null,
       payload.title,
+      payload.description ?? null,
       payload.color ?? null,
       payload.dueDate ?? null,
       payload.dueBefore5pm ? 1 : 0,
@@ -77,7 +80,8 @@ export function createTask(db: Database.Database, payload: CreateTaskPayload): T
       sortOrder,
       payload.isComplete ? 1 : 0,
       payload.recurringPattern ?? 'none',
-      payload.recurringBaseId ?? null
+      payload.recurringBaseId ?? null,
+      payload.priority ?? 5
     )
 
   return getTaskById(db, result.lastInsertRowid as number)!
@@ -90,6 +94,7 @@ export function updateTask(db: Database.Database, payload: UpdateTaskPayload): T
   const map: Record<string, string> = {
     categoryId: 'category_id',
     title: 'title',
+    description: 'description',
     color: 'color',
     dueDate: 'due_date',
     dueBefore5pm: 'due_before_5pm',
@@ -98,7 +103,8 @@ export function updateTask(db: Database.Database, payload: UpdateTaskPayload): T
     isComplete: 'is_complete',
     completedAt: 'completed_at',
     recurringPattern: 'recurring_pattern',
-    recurringBaseId: 'recurring_base_id'
+    recurringBaseId: 'recurring_base_id',
+    priority: 'priority'
   }
 
   for (const [key, col] of Object.entries(map)) {
@@ -155,6 +161,7 @@ export function completeTask(db: Database.Database, id: number): Task {
     createTask(db, {
       categoryId: task.categoryId,
       title: task.title,
+      description: task.description,
       color: task.color,
       dueDate: format(nextDate, 'yyyy-MM-dd'),
       dueBefore5pm: task.dueBefore5pm,
@@ -162,7 +169,9 @@ export function completeTask(db: Database.Database, id: number): Task {
       sortOrder: task.sortOrder,
       isComplete: false,
       recurringPattern: task.recurringPattern,
-      recurringBaseId: task.recurringBaseId ?? id
+      recurringBaseId: task.recurringBaseId ?? id,
+      xpValue: task.xpValue,
+      priority: task.priority
     })
   }
 

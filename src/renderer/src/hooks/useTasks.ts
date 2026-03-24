@@ -35,16 +35,18 @@ export function useTasks(opts?: { categoryId?: number; includeComplete?: boolean
 
   /**
    * Optimistically reorder tasks by dragging.
-   * oldIndex/newIndex are positions in the current `tasks` array.
+   * oldIndex/newIndex are positions within the active (incomplete) subset only —
+   * done tasks are excluded from sorting and kept at the end of the state array.
    */
   const reorder = useCallback(
     async (oldIndex: number, newIndex: number) => {
-      const reordered = arrayMove(tasks, oldIndex, newIndex)
-      setTasks(reordered) // optimistic update
+      const active = tasks.filter((t) => !t.isComplete)
+      const done = tasks.filter((t) => t.isComplete)
+      const reorderedActive = arrayMove(active, oldIndex, newIndex)
+      setTasks([...reorderedActive, ...done]) // optimistic update
       try {
-        await ipc.reorderTasks(reordered.map((t) => t.id))
+        await ipc.reorderTasks(reorderedActive.map((t) => t.id))
       } catch {
-        // Revert on failure
         setTasks(tasks)
       }
     },

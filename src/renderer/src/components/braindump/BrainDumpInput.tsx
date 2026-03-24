@@ -47,6 +47,7 @@ export function BrainDumpInput({ categories, onAdd }: BrainDumpInputProps) {
     try {
       await onAdd({
         title,
+        description: null,
         categoryId,
         color: null,
         dueDate: null,
@@ -55,7 +56,9 @@ export function BrainDumpInput({ categories, onAdd }: BrainDumpInputProps) {
         sortOrder: 0,
         isComplete: false,
         recurringPattern: 'none',
-        recurringBaseId: null
+        recurringBaseId: null,
+        xpValue: 10,
+        priority: 5
       })
       setValue('') // stay open for rapid-fire entries
       inputRef.current?.focus()

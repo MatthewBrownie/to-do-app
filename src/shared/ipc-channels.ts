@@ -34,5 +34,10 @@ export const IPC = {
   },
   GAMIFICATION: {
     GET_STATS: 'gamification:get-stats'
+  },
+  WORK_TIMER: {
+    START: 'work-timer:start',
+    STOP: 'work-timer:stop',
+    GET_TODAY_TOTAL: 'work-timer:get-today-total'
   }
 } as const
